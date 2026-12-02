@@ -83,6 +83,8 @@ Clash_Of_Minds-OOP101-Group1/
 
 ### UML Class Diagram
 
+![Clash of Minds UML Class Diagram](screenshots/uml_class_diagram.png)
+
 ```mermaid
 classDiagram
     class Main {
