@@ -81,7 +81,7 @@ public abstract class Player {
         // most heroes have no luck charges
     }
 
-    /** ASCII art shown on the hero select screen. 8 lines, eyes on line 4. */
+    /** ASCII art shown on the hero select screen. 10 lines, eyes on line 5. */
     public abstract String getArt();
 
     /** Prints the hero's art, stats and perk on the select screen. */

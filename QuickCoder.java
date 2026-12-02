@@ -21,7 +21,8 @@ public class QuickCoder extends Player {
     @Override
     public int getDamageRoll() {
         if (random.nextInt(100) < CRIT_CHANCE_PERCENT) {
-            System.out.println("  >> CRITICAL ANSWER! Double damage!");
+            ConsoleUtil.println(ConsoleUtil.FG_YELLOW + ConsoleUtil.ANSI_BOLD
+                    + "  ⚡ CRITICAL ANSWER! Double damage!");
             return getAttackPower() * CRIT_MULTIPLIER;
         }
         return getAttackPower();
@@ -29,14 +30,17 @@ public class QuickCoder extends Player {
 
     @Override
     public String getArt() {
-        return ""
-                + "        .-.           \n"
-                + "         |            \n"
-                + "       /^^^\\          \n"
-                + "      | o o |     +----+\n"
-                + "      |  >  |===> >|[##]|\n"
-                + "     /|=====|\\     +----+\n"
-                + "    / | ### | \\           \n"
-                + "      d     b              \n";
+        String fallback = ""
+                + "         .-.            \n"
+                + "          │             \n"
+                + "        ╱^^^╲           \n"
+                + "       │     │    ╔════╗\n"
+                + "       │ o o │    ║[##]║\n"
+                + "       │  >  │══> ╚════╝\n"
+                + "      ╱│═════│╲          \n"
+                + "     ╱ │ ### │ ╲         \n"
+                + "    ╱  │     │  ╲        \n"
+                + "       d     b          \n";
+        return SpriteLoader.load("quick_coder", fallback);
     }
 }

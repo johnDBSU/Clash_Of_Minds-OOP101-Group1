@@ -33,14 +33,17 @@ public class LuckyRookie extends Player {
 
     @Override
     public String getArt() {
-        return ""
-                + "       * * *          \n"
-                + "        \\|/           \n"
-                + "         |      +----+\n"
-                + "      | o o |   | o  |\n"
-                + "      |  w  |   |  o |\n"
-                + "     /|=====|\\  +----+\n"
-                + "    / | ### | \\        \n"
-                + "      |_____|          \n";
+        String fallback = ""
+                + "       * * *            \n"
+                + "        ╲│╱             \n"
+                + "         │              \n"
+                + "        ╱ ╲       ╔════╗\n"
+                + "       │ o o │    ║ o  ║\n"
+                + "       │  w  │    ║  o ║\n"
+                + "      ╱│═════│╲   ╚════╝\n"
+                + "     ╱ │ ### │ ╲         \n"
+                + "    ╱  │_____│  ╲        \n"
+                + "         d   b           \n";
+        return SpriteLoader.load("lucky_rookie", fallback);
     }
 }
