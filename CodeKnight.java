@@ -20,14 +20,17 @@ public class CodeKnight extends Player {
 
     @Override
     public String getArt() {
-        return ""
-                + "         ^             \n"
-                + "        / \\            \n"
-                + "       /___\\     +-----+\n"
-                + "      | o o |    |#####|\n"
-                + "      |  -  |    |#####|\n"
-                + "     /|=====|\\   |#####|\n"
-                + "    / | ### | \\  +-----+\n"
-                + "      d     b          \n";
+        String fallback = ""
+                + "          ^              \n"
+                + "         ╱ ╲             \n"
+                + "        ╱___╲     ╔═════╗\n"
+                + "       │     │    ║█████║\n"
+                + "       │ o o │    ║█████║\n"
+                + "       │  -  │    ║█████║\n"
+                + "      ╱│═════│╲   ║█████║\n"
+                + "     ╱ │ ### │ ╲  ╚═════╝\n"
+                + "    ╱  │_____│  ╲         \n"
+                + "         d   b            \n";
+        return SpriteLoader.load("code_knight", fallback);
     }
 }

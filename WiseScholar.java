@@ -16,19 +16,23 @@ public class WiseScholar extends Player {
     public void onBattleWon() {
         int healed = getMaxHp() * HEAL_PERCENT / 100;
         heal(healed);
-        System.out.println("  >> " + getName() + " meditates and recovers " + healed + " HP.");
+        ConsoleUtil.println(ConsoleUtil.FG_PURPLE + ConsoleUtil.ANSI_BOLD
+                + "  ✦ " + getName() + " meditates and recovers " + healed + " HP.");
     }
 
     @Override
     public String getArt() {
-        return ""
-                + "         ^             \n"
-                + "        / \\            \n"
-                + "       /___\\     +---+\n"
-                + "      | o o |    | = |\n"
-                + "      |  _  |    | = |\n"
-                + "     /|=====|\\   | = |\n"
-                + "    / | ### | \\  +---+\n"
-                + "      |_____|          \n";
+        String fallback = ""
+                + "          ^              \n"
+                + "         ╱ ╲             \n"
+                + "        ╱___╲       ╔═══╗\n"
+                + "       │     │      ║ ▓ ║\n"
+                + "       │ o o │      ║ ▓ ║\n"
+                + "       │  _  │      ║ ▓ ║\n"
+                + "      ╱│═════│╲     ║ ▓ ║\n"
+                + "     ╱ │ ### │ ╲    ╚═══╝\n"
+                + "    ╱  │_____│  ╲         \n"
+                + "         d   b            \n";
+        return SpriteLoader.load("wise_scholar", fallback);
     }
 }
