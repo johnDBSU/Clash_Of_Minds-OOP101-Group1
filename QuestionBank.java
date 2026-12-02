@@ -134,6 +134,7 @@ public class QuestionBank {
     // ------------------------------------------------------------------
 
     private void fillHardPool() {
+<<<<<<< HEAD
         // Lesson 3: Pass-by-Value, Recursion, Arrays & Functions (9)
         hardPool.add(hard("In PassByValue, int num = 98 is passed to changeValue(num) which sets num = 100. What prints in main?", "100", "98", "0", "Compile error", 1));
         hardPool.add(hard("Why does changing a primitive parameter inside a Java method not alter the caller's variable?", "Java passes a copy of the argument (pass-by-value)", "Java primitives are immutable constants", "Methods cannot modify int variables", "The JVM resets local variables", 0));
@@ -183,5 +184,42 @@ public class QuestionBank {
         hardPool.add(hard("Why does ConferenceHall implement Bookable instead of extending HotelRoom?", "Java forbids extending HotelRoom more than three times", "A conference hall is bookable, but it is not a type of hotel room (unrelated inheritance family)", "Interfaces can hold constructors while classes cannot", "ConferenceHall cannot have private fields", 1));
         hardPool.add(hard("Which statement accurately compares an abstract class and an interface in Java?", "Neither can have abstract methods", "An interface can have constructors, an abstract class cannot", "An abstract class can have constructors and instance fields; a class can extend one class but implement multiple interfaces", "A class can extend multiple abstract classes", 2));
         hardPool.add(hard("What happens if an abstract class implements an interface without implementing all of its methods?", "It immediately fails to compile", "The interface methods are deleted", "The JVM generates empty bodies at runtime", "It is allowed, but any concrete subclass must fulfill the remaining interface methods", 3));
+=======
+        hardPool.add(hard("What is encapsulation?", "Making all fields public", "Hiding data and exposing it through methods", "Copying one object into another", "Writing code faster", 1));
+        hardPool.add(hard("Which statement about an abstract class is TRUE?", "It can be instantiated directly", "It cannot have constructors", "It can hold both abstract and normal methods", "It cannot have fields", 2));
+        hardPool.add(hard("Method overloading is resolved at...", "runtime", "compile time", "garbage collection time", "program shutdown", 1));
+        hardPool.add(hard("Overriding a method requires the subclass method to have...", "a different name", "the same signature", "the static keyword", "a different return type", 1));
+        hardPool.add(hard("Which keyword calls the parent class constructor?", "parent()", "base()", "super()", "this()", 2));
+        hardPool.add(hard("Which keyword prevents a class from being subclassed?", "sealed", "final", "locked", "private", 1));
+        hardPool.add(hard("A superclass reference pointing to a subclass object demonstrates...", "encapsulation", "polymorphism", "abstraction", "serialization", 1));
+        hardPool.add(hard("Which collection does NOT allow duplicate elements?", "ArrayList", "LinkedList", "HashSet", "Vector", 2));
+        hardPool.add(hard("A member with no access modifier is visible to...", "everyone", "only its own class", "the same package", "no one", 2));
+        hardPool.add(hard("What does the instanceof operator check?", "the memory size of an object", "whether an object is of a given type", "how many references point to an object", "whether a thread is running", 1));
+        hardPool.add(hard("Which exception type must be caught or declared with throws?", "RuntimeException", "NullPointerException", "A checked exception", "StackOverflowError", 2));
+        hardPool.add(hard("When does a finally block run?", "only when the try block succeeds", "only when an exception is thrown", "always, after try/catch (unless the JVM exits)", "never", 2));
+        hardPool.add(hard("Before Java 8, an interface method is by default...", "private and final", "public and abstract", "protected and static", "package-private", 1));
+        hardPool.add(hard("What does the static keyword mean on a method?", "the method runs faster", "the method belongs to the class, not to any object", "the method cannot be called twice", "the method must be private", 1));
+        hardPool.add(hard("What is an anonymous class?", "a class with no package", "a class declared and instantiated at once, with no name", "a class that was deleted", "a class with no methods", 1));
+        hardPool.add(hard("Which interface lets objects be sorted in their natural order?", "Runnable", "Comparator", "Comparable", "Serializable", 2));
+        hardPool.add(hard("What is the difference between String and StringBuilder?", "there is no difference", "StringBuilder can be changed after creation, String cannot", "String can be changed, StringBuilder cannot", "StringBuilder is always slower", 1));
+        hardPool.add(hard("If a subclass overrides a method, which version runs?", "always the superclass version", "the version of the actual object at runtime", "a random one", "both, one after the other", 1));
+        hardPool.add(hard("What does this(...) do inside a constructor?", "calls another constructor of the same class", "creates a new object", "calls the parent constructor", "exits the constructor", 0));
+        hardPool.add(hard("Which statement about constructors is TRUE?", "constructors declare a return type", "a class can only have one constructor", "constructors share the class name and have no return type", "constructors are always static", 2));
+        hardPool.add(hard("What does the final keyword do on a method?", "It prevents the method from being overridden", "It makes the method static", "It makes the method abstract", "It prevents the method from being called", 0));
+        hardPool.add(hard("Which collection stores key-value pairs?", "HashSet", "ArrayList", "HashMap", "Stack", 2));
+        hardPool.add(hard("Can an interface be instantiated directly with new?", "Yes, always", "No, only a class implementing it can be", "Yes, if it has no methods", "Only inside the same package", 1));
+        hardPool.add(hard("What is the difference between == and equals() for Strings?", "== compares references, equals() compares content", "== compares content, equals() compares references", "There is no difference", "== is faster, so it is always correct", 0));
+        hardPool.add(hard("What happens if a concrete class does not implement all abstract methods it inherits?", "It compiles normally", "The missing methods are generated automatically", "It runs with a warning", "It must be declared abstract", 3));
+        hardPool.add(hard("Which statement about interfaces and multiple inheritance is TRUE?", "A class can extend multiple classes", "Interfaces cannot be implemented", "A class can implement multiple interfaces", "Only abstract classes can have multiple parents", 2));
+        hardPool.add(hard("What does the protected access modifier allow?", "Access only within the same class", "Access from the same package and from subclasses", "Access from everywhere", "Access only from other packages", 1));
+        hardPool.add(hard("What is the purpose of the toString() method?", "To return a String representation of the object", "To convert a String into an object", "To compare two Strings", "To delete the object", 0));
+        hardPool.add(hard("What is autoboxing?", "Putting objects inside arrays", "Converting a class into an interface", "Copying an object into a new box", "Automatic conversion between a primitive and its wrapper class", 3));
+        hardPool.add(hard("What does the throws keyword do in a method declaration?", "It throws an exception immediately", "It catches an exception", "It declares that the method may pass an exception to its caller", "It stops the program", 2));
+        hardPool.add(hard("Which OOP concept allows one interface to be used for different implementations?", "Encapsulation", "Polymorphism", "Inheritance", "Constructor", 1));
+        hardPool.add(hard("What is the main purpose of an interface in Java?", "To store objects directly", "To create primitive variables", "To define methods that implementing classes must provide", "To prevent all inheritance", 2));
+        hardPool.add(hard("Which keyword prevents a method from being overridden by a subclass?", "static", "private", "final", "protected", 2));
+        hardPool.add(hard("What will happen if a class implements an interface but does not implement all of its abstract methods?", "The class must be declared abstract", "The interface is automatically deleted", "The methods become private", "The program ignores the missing methods", 0));
+        hardPool.add(hard("Which statement correctly describes constructor overloading?", "A class has constructors with different parameter lists", "A constructor is inherited from another class", "A constructor is declared with a return type", "A constructor can only be called once", 0));
+>>>>>>> 656b7e139e8886231d35475a63b7840c3c9c6bd2
     }
 }
