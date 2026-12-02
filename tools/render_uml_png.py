@@ -217,19 +217,19 @@ def main():
         Box("Player", "Player", "abstract",
             ["- name: String", "- maxHp: int", "- attackPower: int", "- perkDescription: String", "- hp: int"],
             ["+ isDefeated(): boolean", "+ heal(amount: int): void", "+ getDamageRoll(): int", "+ takeDamage(raw: int): void", "+ onBattleWon(): void", "+ canUseLuck(): boolean", "+ useLuckCharge(): void", "+ getHudBadge(): String", "+ getArt(): String {abstract}"],
-            "abstract", 460, 610, 390),
+            "abstract", 530, 610, 390),
         Box("Enemy", "Enemy", "abstract",
             ["- name: String", "- maxHp: int", "- attackPower: int", "- hp: int"],
             ["+ isDefeated(): boolean", "+ takeDamage(dmg: int): void", "+ getQuestionDifficulty(): Difficulty*", "+ getIntroLine(): String*", "+ getArt(): String*"],
-            "abstract", 1320, 660, 420),
+            "abstract", 1655, 660, 420),
         Box("ConsoleUtil", "ConsoleUtil", "utility",
             ["+ BOX_WIDTH: int = 82", "+ ANSI_RESET: String"],
             ["+ printGameTitle(): void", "+ printBox(...): void", "+ printDoubleBox(...): void", "+ buildBar(hp, max): String", "+ readChoice(p, min, max): int", "+ readNonEmptyLine(p): String"],
-            "util", 1950, 610, 370),
+            "util", 2165, 610, 375),
         Box("SpriteLoader", "SpriteLoader", "utility",
             ["- SPRITES_DIR: String"],
             ["+ load(id, fallback): String"],
-            "util", 1950, 940, 370),
+            "util", 2165, 940, 375),
 
         # Row 3: 4 Concrete Heroes + 2 Concrete Enemies
         Box("CodeKnight", "CodeKnight", None,
@@ -361,21 +361,21 @@ def main():
 
     # SpriteLoader dependency from Enemy (routed cleanly from Enemy right edge to SpriteLoader left edge)
     pts = [(boxes["Enemy"].x + boxes["Enemy"].w, boxes["Enemy"].y + boxes["Enemy"].h - 40),
-           (1830, boxes["Enemy"].y + boxes["Enemy"].h - 40),
-           (1830, boxes["SpriteLoader"].cy),
+           (2120, boxes["Enemy"].y + boxes["Enemy"].h - 40),
+           (2120, boxes["SpriteLoader"].cy),
            boxes["SpriteLoader"].left]
     draw_polyline(draw, pts, dashed=True, color=PAL["util"][0])
     draw_arrow_head(draw, pts[-2], pts[-1], color=PAL["util"][0])
-    draw_label(draw, "loads sprites", 1830, (pts[1][1] + pts[2][1]) / 2, color=PAL["util"][0])
+    draw_label(draw, "loads sprites", 2120, (pts[1][1] + pts[2][1]) / 2, color=PAL["util"][0])
 
     # ConsoleUtil dependency from BattleManager (dashed)
     pts = [(boxes["BattleManager"].x + boxes["BattleManager"].w, 425),
-           (1900, 425),
-           (1900, boxes["ConsoleUtil"].cy),
+           (2120, 425),
+           (2120, boxes["ConsoleUtil"].cy),
            (boxes["ConsoleUtil"].x, boxes["ConsoleUtil"].cy)]
     draw_polyline(draw, pts, dashed=True, color=PAL["util"][0])
     draw_arrow_head(draw, pts[-2], pts[-1], color=PAL["util"][0])
-    draw_label(draw, "renders UI", 1830, 425, color=PAL["util"][0])
+    draw_label(draw, "renders UI", 2040, 425, color=PAL["util"][0])
 
     # Draw all boxes on top
     for b in b_list:
