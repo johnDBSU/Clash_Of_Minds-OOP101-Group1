@@ -34,7 +34,16 @@ public class Student extends Enemy {
 
     @Override
     public String getIntroLine() {
-        return "waves a crumpled cheat sheet: \"You will never beat me!\"";
+        switch (spriteId) {
+            case "student_2":
+                return "flips a stack of highlighted flashcards: \"Hope you memorized every slide!\"";
+            case "student_3":
+                return "cracks open an energy drink with a smirk: \"Easy A. Let's settle this!\"";
+            case "student_4":
+                return "frantically types on a laptop surrounded by sticky notes: \"No time—answer this!\"";
+            default:
+                return "sips iced coffee and waves a crumpled cheat sheet: \"You will never beat me!\"";
+        }
     }
 
     @Override

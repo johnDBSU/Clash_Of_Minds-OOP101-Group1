@@ -1,49 +1,212 @@
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
 /**
- * Stores the full pool of OOP 101 quiz questions (Lessons 3-7) and hands out
- * random questions without repeating any question until its pool is exhausted.
+ * Stores the full pool of OOP 101 quiz questions (Lessons 3-7) plus optional
+ * user-created custom questions persisted in custom_questions.txt.
+ * Hands out random questions without repeating until the active pool is exhausted.
  */
 public class QuestionBank {
 
+    public enum QuestionMode {
+        BUILT_IN_AND_CUSTOM,
+        CUSTOM_ONLY
+    }
+
+    private static final Path CUSTOM_FILE = Paths.get("custom_questions.txt");
+
     private final List<Question> easyPool = new ArrayList<>();
     private final List<Question> hardPool = new ArrayList<>();
+
+    private final List<Question> customQuestions = new ArrayList<>();
+    private final List<Question> customEasyPool = new ArrayList<>();
+    private final List<Question> customHardPool = new ArrayList<>();
 
     private final List<Question> usedEasy = new ArrayList<>();
     private final List<Question> usedHard = new ArrayList<>();
 
     private final Random random = new Random();
+    private QuestionMode mode = QuestionMode.BUILT_IN_AND_CUSTOM;
 
     public QuestionBank() {
         fillEasyPool();
         fillHardPool();
+        loadCustomQuestions();
+    }
+
+    public QuestionMode getMode() {
+        return mode;
+    }
+
+    public void setMode(QuestionMode mode) {
+        this.mode = mode;
+        resetUsedPools();
+    }
+
+    public void resetUsedPools() {
+        usedEasy.clear();
+        usedHard.clear();
+    }
+
+    public int getCustomCount() {
+        return customQuestions.size();
+    }
+
+    public int getCustomEasyCount() {
+        return customEasyPool.size();
+    }
+
+    public int getCustomHardCount() {
+        return customHardPool.size();
+    }
+
+    public List<Question> getCustomQuestions() {
+        return Collections.unmodifiableList(customQuestions);
+    }
+
+    /** Adds a custom question to memory and persists it to custom_questions.txt. */
+    public boolean addCustomQuestion(Question question) {
+        customQuestions.add(question);
+        if (question.getDifficulty() == Question.Difficulty.HARD) {
+            customHardPool.add(question);
+        } else {
+            customEasyPool.add(question);
+        }
+        return saveCustomQuestions();
+    }
+
+    /** Removes a custom question by 0-based index and updates custom_questions.txt. */
+    public boolean removeCustomQuestion(int index) {
+        if (index < 0 || index >= customQuestions.size()) {
+            return false;
+        }
+        Question removed = customQuestions.remove(index);
+        customEasyPool.remove(removed);
+        customHardPool.remove(removed);
+        usedEasy.remove(removed);
+        usedHard.remove(removed);
+        return saveCustomQuestions();
     }
 
     /**
      * Returns a random question of the given difficulty that has not been
-     * used yet in this run. If the whole pool was asked, it starts over.
+     * used yet in this run. If the whole active pool was asked, it starts over.
      */
     public Question getRandomQuestion(Question.Difficulty difficulty) {
-        List<Question> pool = easyPool;
-        List<Question> used = usedEasy;
-        if (difficulty == Question.Difficulty.HARD) {
-            pool = hardPool;
-            used = usedHard;
-        }
+        List<Question> activePool = buildActivePool(difficulty);
+        List<Question> used = (difficulty == Question.Difficulty.HARD) ? usedHard : usedEasy;
 
-        if (used.size() >= pool.size()) {
+        // Keep only used entries that belong to the current active pool
+        used.retainAll(activePool);
+        if (used.size() >= activePool.size()) {
             used.clear(); // every question was asked once: refill the pool
         }
 
         Question question;
         do {
-            question = pool.get(random.nextInt(pool.size()));
+            question = activePool.get(random.nextInt(activePool.size()));
         } while (used.contains(question));
 
         used.add(question);
         return question;
+    }
+
+    private List<Question> buildActivePool(Question.Difficulty difficulty) {
+        List<Question> active = new ArrayList<>();
+        if (mode == QuestionMode.CUSTOM_ONLY) {
+            if (difficulty == Question.Difficulty.HARD) {
+                active.addAll(!customHardPool.isEmpty() ? customHardPool : customEasyPool);
+            } else {
+                active.addAll(!customEasyPool.isEmpty() ? customEasyPool : customHardPool);
+            }
+            if (!active.isEmpty()) {
+                return active;
+            }
+        }
+
+        if (difficulty == Question.Difficulty.HARD) {
+            active.addAll(hardPool);
+            active.addAll(customHardPool);
+        } else {
+            active.addAll(easyPool);
+            active.addAll(customEasyPool);
+        }
+        return active;
+    }
+
+    // ------------------------------------------------------------------
+    // Custom question persistence (UTF-8 pipe-delimited)
+    // Format: DIFFICULTY|question|choice1|choice2|choice3|choice4|answerIndex
+    // ------------------------------------------------------------------
+
+    private void loadCustomQuestions() {
+        if (!Files.isRegularFile(CUSTOM_FILE)) {
+            return;
+        }
+        try {
+            List<String> lines = Files.readAllLines(CUSTOM_FILE, StandardCharsets.UTF_8);
+            for (String raw : lines) {
+                String line = raw.trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+                String[] parts = line.split("\\|", -1);
+                if (parts.length != 7) {
+                    continue;
+                }
+                try {
+                    Question.Difficulty diff = Question.Difficulty.valueOf(parts[0].trim().toUpperCase());
+                    int answerIndex = Integer.parseInt(parts[6].trim());
+                    if (answerIndex < 0 || answerIndex > 3) {
+                        continue;
+                    }
+                    String[] choices = {parts[2].trim(), parts[3].trim(), parts[4].trim(), parts[5].trim()};
+                    Question q = new Question(parts[1].trim(), choices, answerIndex, diff);
+                    customQuestions.add(q);
+                    if (diff == Question.Difficulty.HARD) {
+                        customHardPool.add(q);
+                    } else {
+                        customEasyPool.add(q);
+                    }
+                } catch (IllegalArgumentException ignored) {
+                    // skip malformed line safely
+                }
+            }
+        } catch (IOException ignored) {
+            // file unreadable: continue with built-in pool
+        }
+    }
+
+    private boolean saveCustomQuestions() {
+        List<String> lines = new ArrayList<>();
+        lines.add("# Clash of Minds custom questions (DIFFICULTY|question|a|b|c|d|answerIndex 0-3)");
+        for (Question q : customQuestions) {
+            String[] c = q.getChoices();
+            lines.add(q.getDifficulty().name() + "|"
+                    + sanitize(q.getText()) + "|"
+                    + sanitize(c[0]) + "|"
+                    + sanitize(c[1]) + "|"
+                    + sanitize(c[2]) + "|"
+                    + sanitize(c[3]) + "|"
+                    + q.getAnswerIndex());
+        }
+        try {
+            Files.write(CUSTOM_FILE, lines, StandardCharsets.UTF_8);
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static String sanitize(String value) {
+        return value.replace("|", "/").replace("\r", " ").replace("\n", " ").trim();
     }
 
     // ------------------------------------------------------------------
@@ -134,7 +297,6 @@ public class QuestionBank {
     // ------------------------------------------------------------------
 
     private void fillHardPool() {
-<<<<<<< HEAD
         // Lesson 3: Pass-by-Value, Recursion, Arrays & Functions (9)
         hardPool.add(hard("In PassByValue, int num = 98 is passed to changeValue(num) which sets num = 100. What prints in main?", "100", "98", "0", "Compile error", 1));
         hardPool.add(hard("Why does changing a primitive parameter inside a Java method not alter the caller's variable?", "Java passes a copy of the argument (pass-by-value)", "Java primitives are immutable constants", "Methods cannot modify int variables", "The JVM resets local variables", 0));
@@ -184,42 +346,5 @@ public class QuestionBank {
         hardPool.add(hard("Why does ConferenceHall implement Bookable instead of extending HotelRoom?", "Java forbids extending HotelRoom more than three times", "A conference hall is bookable, but it is not a type of hotel room (unrelated inheritance family)", "Interfaces can hold constructors while classes cannot", "ConferenceHall cannot have private fields", 1));
         hardPool.add(hard("Which statement accurately compares an abstract class and an interface in Java?", "Neither can have abstract methods", "An interface can have constructors, an abstract class cannot", "An abstract class can have constructors and instance fields; a class can extend one class but implement multiple interfaces", "A class can extend multiple abstract classes", 2));
         hardPool.add(hard("What happens if an abstract class implements an interface without implementing all of its methods?", "It immediately fails to compile", "The interface methods are deleted", "The JVM generates empty bodies at runtime", "It is allowed, but any concrete subclass must fulfill the remaining interface methods", 3));
-=======
-        hardPool.add(hard("What is encapsulation?", "Making all fields public", "Hiding data and exposing it through methods", "Copying one object into another", "Writing code faster", 1));
-        hardPool.add(hard("Which statement about an abstract class is TRUE?", "It can be instantiated directly", "It cannot have constructors", "It can hold both abstract and normal methods", "It cannot have fields", 2));
-        hardPool.add(hard("Method overloading is resolved at...", "runtime", "compile time", "garbage collection time", "program shutdown", 1));
-        hardPool.add(hard("Overriding a method requires the subclass method to have...", "a different name", "the same signature", "the static keyword", "a different return type", 1));
-        hardPool.add(hard("Which keyword calls the parent class constructor?", "parent()", "base()", "super()", "this()", 2));
-        hardPool.add(hard("Which keyword prevents a class from being subclassed?", "sealed", "final", "locked", "private", 1));
-        hardPool.add(hard("A superclass reference pointing to a subclass object demonstrates...", "encapsulation", "polymorphism", "abstraction", "serialization", 1));
-        hardPool.add(hard("Which collection does NOT allow duplicate elements?", "ArrayList", "LinkedList", "HashSet", "Vector", 2));
-        hardPool.add(hard("A member with no access modifier is visible to...", "everyone", "only its own class", "the same package", "no one", 2));
-        hardPool.add(hard("What does the instanceof operator check?", "the memory size of an object", "whether an object is of a given type", "how many references point to an object", "whether a thread is running", 1));
-        hardPool.add(hard("Which exception type must be caught or declared with throws?", "RuntimeException", "NullPointerException", "A checked exception", "StackOverflowError", 2));
-        hardPool.add(hard("When does a finally block run?", "only when the try block succeeds", "only when an exception is thrown", "always, after try/catch (unless the JVM exits)", "never", 2));
-        hardPool.add(hard("Before Java 8, an interface method is by default...", "private and final", "public and abstract", "protected and static", "package-private", 1));
-        hardPool.add(hard("What does the static keyword mean on a method?", "the method runs faster", "the method belongs to the class, not to any object", "the method cannot be called twice", "the method must be private", 1));
-        hardPool.add(hard("What is an anonymous class?", "a class with no package", "a class declared and instantiated at once, with no name", "a class that was deleted", "a class with no methods", 1));
-        hardPool.add(hard("Which interface lets objects be sorted in their natural order?", "Runnable", "Comparator", "Comparable", "Serializable", 2));
-        hardPool.add(hard("What is the difference between String and StringBuilder?", "there is no difference", "StringBuilder can be changed after creation, String cannot", "String can be changed, StringBuilder cannot", "StringBuilder is always slower", 1));
-        hardPool.add(hard("If a subclass overrides a method, which version runs?", "always the superclass version", "the version of the actual object at runtime", "a random one", "both, one after the other", 1));
-        hardPool.add(hard("What does this(...) do inside a constructor?", "calls another constructor of the same class", "creates a new object", "calls the parent constructor", "exits the constructor", 0));
-        hardPool.add(hard("Which statement about constructors is TRUE?", "constructors declare a return type", "a class can only have one constructor", "constructors share the class name and have no return type", "constructors are always static", 2));
-        hardPool.add(hard("What does the final keyword do on a method?", "It prevents the method from being overridden", "It makes the method static", "It makes the method abstract", "It prevents the method from being called", 0));
-        hardPool.add(hard("Which collection stores key-value pairs?", "HashSet", "ArrayList", "HashMap", "Stack", 2));
-        hardPool.add(hard("Can an interface be instantiated directly with new?", "Yes, always", "No, only a class implementing it can be", "Yes, if it has no methods", "Only inside the same package", 1));
-        hardPool.add(hard("What is the difference between == and equals() for Strings?", "== compares references, equals() compares content", "== compares content, equals() compares references", "There is no difference", "== is faster, so it is always correct", 0));
-        hardPool.add(hard("What happens if a concrete class does not implement all abstract methods it inherits?", "It compiles normally", "The missing methods are generated automatically", "It runs with a warning", "It must be declared abstract", 3));
-        hardPool.add(hard("Which statement about interfaces and multiple inheritance is TRUE?", "A class can extend multiple classes", "Interfaces cannot be implemented", "A class can implement multiple interfaces", "Only abstract classes can have multiple parents", 2));
-        hardPool.add(hard("What does the protected access modifier allow?", "Access only within the same class", "Access from the same package and from subclasses", "Access from everywhere", "Access only from other packages", 1));
-        hardPool.add(hard("What is the purpose of the toString() method?", "To return a String representation of the object", "To convert a String into an object", "To compare two Strings", "To delete the object", 0));
-        hardPool.add(hard("What is autoboxing?", "Putting objects inside arrays", "Converting a class into an interface", "Copying an object into a new box", "Automatic conversion between a primitive and its wrapper class", 3));
-        hardPool.add(hard("What does the throws keyword do in a method declaration?", "It throws an exception immediately", "It catches an exception", "It declares that the method may pass an exception to its caller", "It stops the program", 2));
-        hardPool.add(hard("Which OOP concept allows one interface to be used for different implementations?", "Encapsulation", "Polymorphism", "Inheritance", "Constructor", 1));
-        hardPool.add(hard("What is the main purpose of an interface in Java?", "To store objects directly", "To create primitive variables", "To define methods that implementing classes must provide", "To prevent all inheritance", 2));
-        hardPool.add(hard("Which keyword prevents a method from being overridden by a subclass?", "static", "private", "final", "protected", 2));
-        hardPool.add(hard("What will happen if a class implements an interface but does not implement all of its abstract methods?", "The class must be declared abstract", "The interface is automatically deleted", "The methods become private", "The program ignores the missing methods", 0));
-        hardPool.add(hard("Which statement correctly describes constructor overloading?", "A class has constructors with different parameter lists", "A constructor is inherited from another class", "A constructor is declared with a return type", "A constructor can only be called once", 0));
->>>>>>> 656b7e139e8886231d35475a63b7840c3c9c6bd2
     }
 }

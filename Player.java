@@ -81,7 +81,12 @@ public abstract class Player {
         // most heroes have no luck charges
     }
 
-    /** ASCII art shown on the hero select screen. 10 lines, eyes on line 5. */
+    /** Short live status label shown inside the battle HUD. */
+    public String getHudBadge() {
+        return getClass().getSimpleName() + " • ATK " + attackPower;
+    }
+
+    /** ASCII art shown on the hero select screen. */
     public abstract String getArt();
 
     /** Prints the hero's art, stats and perk on the select screen. */

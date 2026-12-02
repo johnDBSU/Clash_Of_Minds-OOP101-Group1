@@ -323,6 +323,18 @@ public class ConsoleUtil {
         }
     }
 
+    /** Keeps asking until the player types a non-empty line of text. */
+    public static String readNonEmptyLine(String prompt) {
+        while (true) {
+            System.out.print(MARGIN + FG_CYAN + ANSI_BOLD + prompt + ANSI_RESET);
+            String line = SCANNER.nextLine().trim();
+            if (!line.isEmpty()) {
+                return line;
+            }
+            println(FG_RED + "  >> Input cannot be empty. Please try again.");
+        }
+    }
+
     /** Waits until the player presses ENTER. */
     public static void pressEnter(String message) {
         System.out.print(MARGIN + FG_MUTED + message + ANSI_RESET);

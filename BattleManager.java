@@ -21,6 +21,9 @@ public class BattleManager {
     private final String stageLabel;
     private final Random random = new Random();
 
+    private int questionsAsked = 0;
+    private int correctAnswers = 0;
+
     public BattleManager(Player player, Enemy enemy, QuestionBank questionBank) {
         this(player, enemy, questionBank, "");
     }
@@ -30,6 +33,14 @@ public class BattleManager {
         this.enemy = enemy;
         this.questionBank = questionBank;
         this.stageLabel = stageLabel;
+    }
+
+    public int getQuestionsAsked() {
+        return questionsAsked;
+    }
+
+    public int getCorrectAnswers() {
+        return correctAnswers;
     }
 
     /** Runs the battle loop. Returns true if the player won. */
@@ -80,8 +91,10 @@ public class BattleManager {
         ConsoleUtil.println();
 
         int chosenIndex = askQuestionWithLuck(question);
+        questionsAsked++;
         ConsoleUtil.println();
         if (chosenIndex == question.getAnswerIndex()) {
+            correctAnswers++;
             int damage = player.getDamageRoll();
             enemy.takeDamage(damage);
             ConsoleUtil.printBox(null, new String[]{
@@ -218,7 +231,7 @@ public class BattleManager {
         String diffColor = (enemy.getQuestionDifficulty() == Question.Difficulty.HARD)
                 ? ConsoleUtil.FG_RED : ConsoleUtil.FG_GREEN;
 
-        String[] lines = new String[artRows + 5];
+        String[] lines = new String[artRows + 6];
         lines[0] = ConsoleUtil.FG_GOLD + ConsoleUtil.ANSI_BOLD + ConsoleUtil.centerLine(stageLabel);
         lines[1] = ConsoleUtil.FG_MUTED + ConsoleUtil.repeat('─', ConsoleUtil.BOX_WIDTH);
 
@@ -242,6 +255,11 @@ public class BattleManager {
         String rightHp = ConsoleUtil.FG_MUTED + "HP " + ConsoleUtil.buildBar(enemy.getHp(), enemy.getMaxHp());
         lines[artRows + 4] = ConsoleUtil.centerInWidth(leftHp, LEFT_PANE_WIDTH)
                 + PANE_DIVIDER + ConsoleUtil.centerInWidth(rightHp, RIGHT_PANE_WIDTH);
+
+        String leftMeta = ConsoleUtil.FG_MUTED + player.getHudBadge();
+        String rightMeta = ConsoleUtil.FG_MUTED + (isBoss ? "Boss • ATK " : "Student • ATK ") + enemy.getAttackPower();
+        lines[artRows + 5] = ConsoleUtil.centerInWidth(leftMeta, LEFT_PANE_WIDTH)
+                + PANE_DIVIDER + ConsoleUtil.centerInWidth(rightMeta, RIGHT_PANE_WIDTH);
 
         String title = ConsoleUtil.FG_GOLD + ConsoleUtil.ANSI_BOLD + GAME_TITLE + ConsoleUtil.ANSI_RESET;
         ConsoleUtil.printDoubleBox(title, lines, isBoss ? ConsoleUtil.FG_RED : ConsoleUtil.FG_CYAN);

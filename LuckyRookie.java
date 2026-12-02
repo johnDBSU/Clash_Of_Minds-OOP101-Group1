@@ -32,6 +32,11 @@ public class LuckyRookie extends Player {
     }
 
     @Override
+    public String getHudBadge() {
+        return "LuckyRookie • ATK " + getAttackPower() + " • Luck: " + luckCharges + "/" + TOTAL_LUCK_CHARGES;
+    }
+
+    @Override
     public String getArt() {
         String fallback = ""
                 + "       * * *            \n"

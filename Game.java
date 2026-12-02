@@ -28,27 +28,173 @@ public class Game {
     private final QuestionBank questionBank = new QuestionBank();
     private final Random random = new Random();
 
-    /** Starts the game, offering retries after each defeat. */
-    public void start() {
-        ConsoleUtil.printGameTitle();
-        ConsoleUtil.pressEnter("  Press ENTER to choose your hero... ");
+    private int runQuestionsAsked = 0;
+    private int runCorrectAnswers = 0;
+    private int runEnemiesDefeated = 0;
 
+    /** Starts the game via the main menu, offering retries and custom question management. */
+    public void start() {
         while (true) {
+            ConsoleUtil.printGameTitle();
+            printMainMenu();
+
+            int menuChoice = ConsoleUtil.readChoice("  ▸ Select an option (1-5) > ", 1, 5);
+            if (menuChoice == 1) {
+                if (questionBank.getMode() == QuestionBank.QuestionMode.CUSTOM_ONLY
+                        && questionBank.getCustomCount() == 0) {
+                    ConsoleUtil.println();
+                    ConsoleUtil.printBox(null, new String[]{
+                        ConsoleUtil.FG_RED + ConsoleUtil.ANSI_BOLD
+                            + ConsoleUtil.centerLine("✖ No custom questions yet! Add at least 1 before playing Custom Only mode.")
+                    }, ConsoleUtil.FG_RED);
+                    ConsoleUtil.println();
+                    ConsoleUtil.pressEnter("  Press ENTER to return to menu... ");
+                    continue;
+                }
+                runGameLoop();
+            } else if (menuChoice == 2) {
+                addCustomQuestionMenu();
+            } else if (menuChoice == 3) {
+                manageCustomQuestionsMenu();
+            } else if (menuChoice == 4) {
+                toggleQuestionMode();
+            } else {
+                ConsoleUtil.println(ConsoleUtil.FG_CYAN + "  Thanks for playing Clash of Minds!");
+                return;
+            }
+        }
+    }
+
+    private void runGameLoop() {
+        while (true) {
+            questionBank.resetUsedPools();
+            runQuestionsAsked = 0;
+            runCorrectAnswers = 0;
+            runEnemiesDefeated = 0;
             Player player = chooseHero();
 
             playAllStages(player);
 
             if (!player.isDefeated()) {
                 printVictoryScreen(player);
+                ConsoleUtil.pressEnter("  Press ENTER to return to main menu... ");
                 return;
             }
 
             printDefeatScreen(player);
-            int choice = ConsoleUtil.readChoice("  [1] Try again   [2] Quit  > ", 1, 2);
+            int choice = ConsoleUtil.readChoice("  [1] Try again   [2] Main Menu  > ", 1, 2);
             if (choice == 2) {
-                ConsoleUtil.println(ConsoleUtil.FG_CYAN + "  Thanks for playing Clash of Minds!");
                 return;
             }
+        }
+    }
+
+    private void printMainMenu() {
+        boolean customOnly = questionBank.getMode() == QuestionBank.QuestionMode.CUSTOM_ONLY;
+        String modeLabel = customOnly
+                ? ConsoleUtil.FG_GOLD + ConsoleUtil.ANSI_BOLD + "CUSTOM ONLY"
+                : ConsoleUtil.FG_GREEN + ConsoleUtil.ANSI_BOLD + "BUILT-IN + CUSTOM";
+        String customStats = ConsoleUtil.FG_MUTED + "Custom saved: "
+                + ConsoleUtil.FG_WHITE + ConsoleUtil.ANSI_BOLD + questionBank.getCustomCount()
+                + ConsoleUtil.FG_MUTED + " (" + questionBank.getCustomEasyCount() + " Easy, "
+                + questionBank.getCustomHardCount() + " Hard)";
+
+        String[] lines = {
+            ConsoleUtil.centerLine(ConsoleUtil.FG_MUTED + "Question Mode: " + modeLabel
+                    + ConsoleUtil.FG_MUTED + "   |   " + customStats),
+            ConsoleUtil.FG_MUTED + "  " + ConsoleUtil.repeat('─', ConsoleUtil.BOX_WIDTH - 4),
+            "    " + ConsoleUtil.FG_CYAN + ConsoleUtil.ANSI_BOLD + "[1]" + ConsoleUtil.FG_WHITE + " Play Game",
+            "    " + ConsoleUtil.FG_CYAN + ConsoleUtil.ANSI_BOLD + "[2]" + ConsoleUtil.FG_WHITE + " Add Custom Question",
+            "    " + ConsoleUtil.FG_CYAN + ConsoleUtil.ANSI_BOLD + "[3]" + ConsoleUtil.FG_WHITE + " Manage Custom Questions",
+            "    " + ConsoleUtil.FG_CYAN + ConsoleUtil.ANSI_BOLD + "[4]" + ConsoleUtil.FG_WHITE
+                    + " Switch Mode  " + ConsoleUtil.FG_MUTED + "(Built-in + Custom  <->  Custom Only)",
+            "    " + ConsoleUtil.FG_CYAN + ConsoleUtil.ANSI_BOLD + "[5]" + ConsoleUtil.FG_WHITE + " Quit"
+        };
+        ConsoleUtil.printBox(ConsoleUtil.FG_GOLD + ConsoleUtil.ANSI_BOLD + "MAIN MENU" + ConsoleUtil.ANSI_RESET,
+                lines, ConsoleUtil.FG_BLUE);
+        ConsoleUtil.println();
+    }
+
+    private void toggleQuestionMode() {
+        if (questionBank.getMode() == QuestionBank.QuestionMode.BUILT_IN_AND_CUSTOM) {
+            questionBank.setMode(QuestionBank.QuestionMode.CUSTOM_ONLY);
+        } else {
+            questionBank.setMode(QuestionBank.QuestionMode.BUILT_IN_AND_CUSTOM);
+        }
+    }
+
+    private void addCustomQuestionMenu() {
+        ConsoleUtil.clearConsole();
+        ConsoleUtil.printBanner("ADD CUSTOM QUESTION", ConsoleUtil.FG_GOLD);
+        ConsoleUtil.println();
+
+        int diffChoice = ConsoleUtil.readChoice("  ▸ Difficulty [1=EASY (Students) / 2=HARD (Professors)] > ", 1, 2);
+        Question.Difficulty difficulty = (diffChoice == 2) ? Question.Difficulty.HARD : Question.Difficulty.EASY;
+
+        String text = ConsoleUtil.readNonEmptyLine("  ▸ Question text > ");
+        String[] choices = new String[4];
+        for (int i = 0; i < 4; i++) {
+            choices[i] = ConsoleUtil.readNonEmptyLine("  ▸ Choice " + (i + 1) + " > ");
+        }
+        int correct = ConsoleUtil.readChoice("  ▸ Correct choice (1-4) > ", 1, 4) - 1;
+
+        Question created = new Question(text, choices, correct, difficulty);
+        boolean saved = questionBank.addCustomQuestion(created);
+
+        ConsoleUtil.println();
+        if (saved) {
+            ConsoleUtil.printBox(null, new String[]{
+                ConsoleUtil.FG_GREEN + ConsoleUtil.ANSI_BOLD
+                    + ConsoleUtil.centerLine("✓ Custom " + difficulty + " question saved to custom_questions.txt!")
+            }, ConsoleUtil.FG_GREEN);
+        } else {
+            ConsoleUtil.printBox(null, new String[]{
+                ConsoleUtil.FG_YELLOW + ConsoleUtil.ANSI_BOLD
+                    + ConsoleUtil.centerLine("Added to session, but could not write custom_questions.txt.")
+            }, ConsoleUtil.FG_YELLOW);
+        }
+        ConsoleUtil.println();
+        ConsoleUtil.pressEnter("  Press ENTER to return to main menu... ");
+    }
+
+    private void manageCustomQuestionsMenu() {
+        while (true) {
+            ConsoleUtil.clearConsole();
+            ConsoleUtil.printBanner("MANAGE CUSTOM QUESTIONS", ConsoleUtil.FG_CYAN);
+            ConsoleUtil.println();
+
+            List<Question> list = questionBank.getCustomQuestions();
+            if (list.isEmpty()) {
+                ConsoleUtil.printBox(null, new String[]{
+                    ConsoleUtil.FG_MUTED + ConsoleUtil.centerLine("No custom questions saved yet. Use [2] Add Custom Question from Main Menu.")
+                }, ConsoleUtil.FG_MUTED);
+                ConsoleUtil.println();
+                ConsoleUtil.pressEnter("  Press ENTER to return to main menu... ");
+                return;
+            }
+
+            List<String> lines = new ArrayList<>();
+            for (int i = 0; i < list.size(); i++) {
+                Question q = list.get(i);
+                String tag = (q.getDifficulty() == Question.Difficulty.HARD)
+                        ? ConsoleUtil.FG_RED + "[HARD]" : ConsoleUtil.FG_GREEN + "[EASY]";
+                String ans = q.getChoices()[q.getAnswerIndex()];
+                String entry = "  " + ConsoleUtil.FG_CYAN + ConsoleUtil.ANSI_BOLD + (i + 1) + ") "
+                        + tag + " " + ConsoleUtil.FG_WHITE + q.getText()
+                        + ConsoleUtil.FG_MUTED + "  (Ans: " + ans + ")";
+                lines.add(entry);
+            }
+            ConsoleUtil.printBox(ConsoleUtil.FG_GOLD + ConsoleUtil.ANSI_BOLD + "SAVED IN custom_questions.txt (" + list.size() + ")" + ConsoleUtil.ANSI_RESET,
+                    lines.toArray(new String[0]), ConsoleUtil.FG_CYAN);
+
+            ConsoleUtil.println();
+            int del = ConsoleUtil.readChoice("  ▸ Enter question # to delete (or 0 to go back) > ", 0, list.size());
+            if (del == 0) {
+                return;
+            }
+            questionBank.removeCustomQuestion(del - 1);
+            ConsoleUtil.println(ConsoleUtil.FG_YELLOW + "  ✓ Question #" + del + " deleted.");
+            ConsoleUtil.pressEnter("  Press ENTER to continue... ");
         }
     }
 
@@ -247,8 +393,11 @@ public class Game {
                 + STAGE_TOPICS[stage - 1].toUpperCase() + "  •  " + battleTag;
         BattleManager battle = new BattleManager(player, enemy, questionBank, stageLabel);
         boolean playerWon = battle.run();
+        runQuestionsAsked += battle.getQuestionsAsked();
+        runCorrectAnswers += battle.getCorrectAnswers();
 
         if (playerWon) {
+            runEnemiesDefeated++;
             player.onBattleWon();
             ConsoleUtil.println();
             ConsoleUtil.pressEnter("  Press ENTER to continue... ");
@@ -300,6 +449,7 @@ public class Game {
         lines.add("");
         lines.add(ConsoleUtil.FG_GREEN + ConsoleUtil.ANSI_BOLD
                 + ConsoleUtil.centerLine(player.getName() + " defeated all four professors and graduates with honors!"));
+        lines.add(ConsoleUtil.FG_CYAN + ConsoleUtil.centerLine(buildRunSummary()));
         lines.add("");
         ConsoleUtil.printDoubleBox(
                 ConsoleUtil.FG_GOLD + ConsoleUtil.ANSI_BOLD + "★ VICTORY • GRADUATED ★" + ConsoleUtil.ANSI_RESET,
@@ -324,10 +474,18 @@ public class Game {
         lines.add("");
         lines.add(ConsoleUtil.FG_WHITE + ConsoleUtil.ANSI_BOLD
                 + ConsoleUtil.centerLine(player.getName() + " failed the semester. The professors showed no mercy."));
+        lines.add(ConsoleUtil.FG_MUTED + ConsoleUtil.centerLine(buildRunSummary()));
         lines.add("");
         ConsoleUtil.printDoubleBox(
                 ConsoleUtil.FG_RED + ConsoleUtil.ANSI_BOLD + "✖ GAME OVER ✖" + ConsoleUtil.ANSI_RESET,
                 lines.toArray(new String[0]), ConsoleUtil.FG_RED);
         ConsoleUtil.println();
+    }
+
+    private String buildRunSummary() {
+        int accuracy = (runQuestionsAsked > 0) ? (runCorrectAnswers * 100 / runQuestionsAsked) : 0;
+        int totalBattles = TOTAL_STAGES * (STUDENTS_PER_STAGE + 1);
+        return "Accuracy: " + accuracy + "% (" + runCorrectAnswers + "/" + runQuestionsAsked
+                + ")   •   Battles Cleared: " + runEnemiesDefeated + "/" + totalBattles;
     }
 }

@@ -1,0 +1,2 @@
+# Clash of Minds custom questions (DIFFICULTY|question|a|b|c|d|answerIndex 0-3)
+EASY|What is a gay|true|false|gae|you|3
