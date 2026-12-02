@@ -73,6 +73,7 @@ Clash_Of_Minds-OOP101-Group1/
 │   ├── student.txt / student_2.txt / student_3.txt / student_4.txt
 │   ├── professor.txt / professor_loopwell.txt / professor_stacksmann.txt / professor_nullpointer.txt
 │   └── victory_icon.txt / gameover_icon.txt
+├── screenshots/              # Live terminal gameplay captures used in README
 ├── tools/                    # Python/Pillow sprite conversion & sheet-slicing utilities
 │   ├── img2cli.py
 │   ├── slice_and_convert.py
@@ -285,40 +286,19 @@ java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 Main
 ## Sample Screenshots / Output / Highlights
 
 ### Title Splash & Main Menu
+![Title Splash and Main Menu](screenshots/title_menu.png)
 
-```text
-╔════════════════════════════════ OOP101 • GROUP 1 ════════════════════════════════╗
-║                                                                                  ║
-║                     ██████╗██╗      █████╗ ███████╗██╗  ██╗                      ║
-║                     ██╔════╝██║     ██╔══██╗██╔════╝██║  ██║                     ║
-║                     ██║     ██║     ███████║███████╗███████║                     ║
-║                     ██║     ██║     ██╔══██║╚════██║██╔══██║                     ║
-║                     ╚██████╗███████╗██║  ██║███████║██║  ██║                     ║
-║                      ╚═════╝╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝                     ║
-║                     ═══════════════   O F   ═══════════════                      ║
-║                     ███╗   ███╗██╗███╗   ██╗██████╗ ███████╗                     ║
-║                     ████╗ ████║██║████╗  ██║██╔══██╗██╔════╝                     ║
-║                     ██╔████╔██║██║██╔██╗ ██║██║  ██║███████╗                     ║
-║                     ██║╚██╔╝██║██║██║╚██╗██║██║  ██║╚════██║                     ║
-║                     ██║ ╚═╝ ██║██║██║ ╚████║██████╔╝███████║                     ║
-║                     ╚═╝     ╚═╝╚═╝╚═╝  ╚═══╝╚═════╝ ╚══════╝                     ║
-║                                                                                  ║
-║                         J A V A   Q U I Z   B A T T L E                          ║
-║           ────────────────────────────────────────────────────────────           ║
-║             Defeat the students.  Survive the professors.  Graduate.             ║
-║                                                                                  ║
-╚══════════════════════════════════════════════════════════════════════════════════╝
+### `1×4` Fullscreen Hero Select
+![Hero Select Screen](screenshots/hero_select.png)
 
-┌─────────────────────────────────── MAIN MENU ────────────────────────────────────┐
-│     Question Mode: BUILT-IN + CUSTOM   |   Custom saved: 0 (0 Easy, 0 Hard)      │
-│  ──────────────────────────────────────────────────────────────────────────────  │
-│    [1] Play Game                                                                 │
-│    [2] Add Custom Question                                                       │
-│    [3] Manage Custom Questions                                                   │
-│    [4] Switch Mode  (Built-in + Custom  <->  Custom Only)                        │
-│    [5] Quit                                                                      │
-└──────────────────────────────────────────────────────────────────────────────────┘
-```
+### Encounter Card
+![Student Encounter Card](screenshots/encounter.png)
+
+### Split-Pane Battle Arena HUD & Question Card
+![Battle Arena HUD](screenshots/battle_hud.png)
+
+### Game Over Screen & Run Summary
+![Game Over Screen](screenshots/game_over.png)
 
 ### Key Highlights
 - **`1×4` Fullscreen Hero Select**: All 4 heroes render side-by-side in color-accented cards with 24-bit pixel-art sprites, HP/ATK stats, and perks on a single screen without scrolling.
