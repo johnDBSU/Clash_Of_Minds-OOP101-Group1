@@ -314,7 +314,7 @@ Thank you for playing **Clash of Minds**! We built this project to make reviewin
 
 ## Clash Masters
 
-**BSIT — OOP 101 (Group 1)**
+**BSIT — OOP 101 (TEAM No.3)**
 
 | Member | Role / Contributions |
 |---|---|
