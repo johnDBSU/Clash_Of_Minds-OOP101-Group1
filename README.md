@@ -32,14 +32,72 @@ A fullscreen Java terminal RPG quiz-battler built for **IT OOP 101 — Object-Or
 
 ## OOP Principles Applied
 
-| Principle | How It Is Applied in Clash of Minds |
-|---|---|
-| **Encapsulation** | Core state (`hp`, `maxHp`, `attackPower`, `luckCharges`, question pools, and `QuestionMode`) is declared `private` inside `Player`, `Enemy`, `LuckyRookie`, `Question`, and `QuestionBank`. External classes cannot mutate HP or pools directly; all updates go through validated methods (`takeDamage()`, `heal()`, `useLuckCharge()`, `addCustomQuestion()`, `removeCustomQuestion()`). |
-| **Inheritance** | `CodeKnight`, `QuickCoder`, `WiseScholar`, and `LuckyRookie` extend `Player`; `Student` and `Professor` extend `Enemy`. Shared fields (`name`, `hp`, `maxHp`, `attackPower`) and behaviors (`isDefeated()`, `heal()`, `takeDamage()`) live once in the superclasses, while subclasses call `super(...)` and add specialized state (`luckCharges`, `spriteId`, `subject`). |
-| **Polymorphism** | `Game` and `BattleManager` operate exclusively on `Player` and `Enemy` references (implicit upcasting). At runtime, Java dynamically dispatches overridden methods—`getArt()`, `getDamageRoll()`, `takeDamage()`, `onBattleWon()`, `canUseLuck()`, `getHudBadge()`, `getQuestionDifficulty()`, and `getIntroLine()`—so each hero and enemy behaves differently through the same battle loop. |
-| **Abstraction** | `Player` and `Enemy` are `abstract` classes that cannot be instantiated directly and define abstract contracts (`getArt()`, `getQuestionDifficulty()`, `getIntroLine()`) that concrete subclasses must implement. Supporting modules (`ConsoleUtil`, `SpriteLoader`, `QuestionBank`) hide ANSI escape math, UTF-8 file I/O, and exception handling behind clean method interfaces. |
+### 1. Encapsulation
+Fields like `hp` and `maxHp` are `private` and only updated through controlled methods (`heal()`, `takeDamage()`, `useLuckCharge()`).
 
-Additional OOP 101 concepts demonstrated: **Enums** (`Question.Difficulty`, `QuestionBank.QuestionMode`), **Composition** (`Game` owns `QuestionBank`; `BattleManager` composes `Player`, `Enemy`, and `QuestionBank`), **Collections** (`ArrayList`), and **Exception Handling & File I/O** (`try/catch` in `QuestionBank`, `SpriteLoader`, `ConsoleUtil`, and `Main`).
+```java
+// Player.java
+private final int maxHp;
+private int hp;
+
+public int getHp() {
+    return hp;
+}
+
+public void heal(int amount) {
+    hp = Math.min(hp + amount, maxHp);
+}
+```
+
+### 2. Inheritance
+Heroes (`CodeKnight`, `QuickCoder`, `WiseScholar`, `LuckyRookie`) extend `Player`, and enemies (`Student`, `Professor`) extend `Enemy`, reusing shared stats via `super(...)`.
+
+```java
+// CodeKnight.java
+public class CodeKnight extends Player {
+    public CodeKnight(String name) {
+        super(name, MAX_HP, ATTACK_POWER,
+                "Iron Focus - takes 30% less damage from every hit");
+    }
+}
+```
+
+### 3. Polymorphism
+`BattleManager` works through `Player` and `Enemy` references, letting Java dispatch each subclass's overridden perk or attack behavior at runtime.
+
+```java
+// CodeKnight.java
+@Override
+public void takeDamage(int rawDamage) {
+    int reducedDamage = rawDamage * (100 - DAMAGE_REDUCTION_PERCENT) / 100;
+    super.takeDamage(reducedDamage);
+}
+
+// BattleManager.java
+int damage = player.getDamageRoll();
+enemy.takeDamage(damage);
+player.takeDamage(enemy.getAttackPower());
+```
+
+### 4. Abstraction
+`Player` and `Enemy` are `abstract` classes defining required contracts that concrete subclasses must implement.
+
+```java
+// Enemy.java
+public abstract class Enemy {
+    public abstract Question.Difficulty getQuestionDifficulty();
+    public abstract String getIntroLine();
+    public abstract String getArt();
+}
+
+// Professor.java
+@Override
+public Question.Difficulty getQuestionDifficulty() {
+    return Question.Difficulty.HARD;
+}
+```
+
+Also used: **Enums** (`Difficulty`, `QuestionMode`), **Composition** (`Game`, `BattleManager`), **Collections** (`ArrayList`), and **Exception Handling & File I/O**.
 
 ---
 
