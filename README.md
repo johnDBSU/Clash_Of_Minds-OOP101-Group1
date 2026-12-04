@@ -366,22 +366,20 @@ java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 Main
 
 ---
 
-## Thank You Message
-
 Thank you for playing **Clash of Minds**! We built this project to make reviewing Java and Object-Oriented Programming genuinely fun, visual, and interactive—right inside the terminal. May your code compile cleanly and your semester end with honors!
 
 ---
 
-## Team Members
+## Clash Masters
 
-**BSIT — OOP 101 (Group 1)**
+**BSIT — OOP 101 (TEAM No.3)**
 
 | Member | Role / Contributions |
 |---|---|
-| **Acebron** | Core CLI engine, fullscreen launcher (`run.bat`), ANSI-safe centered UI, sprite loader & pixel-art pipeline, custom question system |
-| **Casilag** | Playable hero classes (`Player`, `CodeKnight`, `QuickCoder`, `WiseScholar`, `LuckyRookie`) & hero perks/sprites |
-| **De Guzman** | Enemy & boss hierarchy (`Enemy`, `Student`, `Professor`), question bank curation & gameplay balance |
-| **Maligaya** | Battle manager, stage progression, game flow, testing, and documentation |
+| **Acebron, John Daniel** | Core CLI engine, fullscreen launcher (`run.bat`), ANSI-safe centered UI, sprite loader & pixel-art pipeline, custom question system |
+| **Casilag, Joshua** | Playable hero classes (`Player`, `CodeKnight`, `QuickCoder`, `WiseScholar`, `LuckyRookie`) & hero perks/sprites |
+| **De Guzman, kenn Lordgian** | Enemy & boss hierarchy (`Enemy`, `Student`, `Professor`), question bank curation & gameplay balance |
+| **Maligaya, Dale** | Battle manager, stage progression, game flow, testing, and documentation |
 
 ---
 
